@@ -20,10 +20,13 @@ sources = [
         'download_filename': '3247aa73.tar.gz',
     },
 ]
+patches = ['ESPResSo-5.0.1_fix_cuda_archs.patch']
 checksums = [
     {'espresso-5.0.1.tar.gz': '92b314c39e7715a9a8c347269bf2ffb8c85c23d6dfcadd3d81a7e04b67d89589'},
     {'walberla-3247aa73.tar.gz': ('8d0c56722670e233d791bf735e91d578570c7e90b9b561e225e38179e2417c0c',
                                   'd297b462e9ad2107ee968439266855b97aafaef39ef0b82f72129630116db059')},
+    {'ESPResSo-5.0.1_fix_cuda_archs.patch':
+     '4597420749c6031514cc94db7e0c07039abfccc870995cfd919bedb3aa071aa2'},
 ]
 
 toolchain = {'name': 'foss', 'version': '2025b'}
@@ -35,10 +38,9 @@ builddependencies = [
     ('Cython', '3.2.4'),
 ]
 
-# note: Kokkos + Cabana arepurposely left out as dependency,
-# since building with both CUDA & Kokkos doesn't make much sense for ESPResSo 5.0.1;
-# based on feedback from ESPResSo developer JN Grad;
-# see also https://github.com/espressomd/espresso/pull/5400
+# note: Kokkos + Cabana are purposely left out as dependency,
+# since the CUDA offloading feature isn't supported by ESPResSo 5.0.x
+# see https://github.com/espressomd/espresso/pull/5400
 dependencies = [
     ('CUDA', '12.9.1', '', SYSTEM),
     ('Python', '3.13.5'),
@@ -61,12 +63,5 @@ dependencies = [
 # error: calling a constexpr __host__ function("operator()") from a __device__ function("exec_range") is not allowed.
 # The experimental flag '--expt-relaxed-constexpr' can be used to allow this.
 configopts = "-DCMAKE_CUDA_FLAGS='--expt-relaxed-constexpr'"
-
-# disable CUDA support in OpenMPI when running ESPResSo tests,
-# as workaround for a known bug in ESPResSo 5.0.1 (which is fixed in later versions);
-# required to avoid particle_tracking_test crashing with cryptic error:
-# std::exception::what: MPI_Reduce: MPI_ERR_OTHER: known error not in list;
-# see also https://github.com/espressomd/espresso/wiki/Installation-FAQ/#unit-tests-runtime-error-about-libcudaso
-pretestopts = "export OMPI_MCA_opal_cuda_support=0 && "
 
 moduleclass = 'chem'
